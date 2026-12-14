@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.component.SwingAnimation;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 
 /** The only code that differs between Minecraft versions. */
@@ -21,6 +20,6 @@ final class Compat {
     static boolean screenOpen(Minecraft mc) { return mc.gui.screen() != null; }
 
     static void swing(LocalPlayer player) {
-        player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+        player.swing(InteractionHand.MAIN_HAND, true);
     }
 }
