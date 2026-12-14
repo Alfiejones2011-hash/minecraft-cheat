@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "mobassist",
+  "version": "${version}",
+  "name": "Mob Assist",
+  "description": "Single-player combat assist that only targets mobs.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.mobassist.MobAssist"] },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "${range}",
+    "java": ">=${java}",
+    "fabric-api": "*"
+  }
+}

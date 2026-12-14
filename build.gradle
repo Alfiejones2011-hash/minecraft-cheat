@@ -1,0 +1,44 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.19-SNAPSHOT' apply false
+    id 'net.fabricmc.fabric-loom-remap' version '1.19-SNAPSHOT' apply false
+}
+
+// Select a version with: gradle build -Pmc=26.4
+def mc = findProperty('mc') ?: '26.4'
+def targets = [
+    '1.21.11': [api: '0.141.7+1.21.11', compat: 'v1_21_11', range: '1.21.11', java: 21],
+    '26.1.2' : [api: '0.155.5+26.1.2',  compat: 'v26_1',    range: '~26.1',   java: 25],
+    '26.2'   : [api: '0.161.2+26.2',    compat: 'v26_2',    range: '~26.2',   java: 25],
+    '26.3'   : [api: '0.169.4+26.3',    compat: 'v26_2',    range: '~26.3',   java: 25],
+    '26.4'   : [api: '0.169.4+26.4',    compat: 'v26_2',    range: '~26.4',   java: 25],
+]
+def t = targets[mc]
+if (t == null) throw new GradleException("Unsupported -Pmc=$mc, use one of ${targets.keySet()}")
+def obfuscated = mc.startsWith('1.')
+
+apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+
+version = "1.0.0+$mc"
+base { archivesName = 'mobassist' }
+repositories { mavenCentral() }
+
+dependencies {
+    minecraft "com.mojang:minecraft:$mc"
+    if (obfuscated) {
+        mappings loom.officialMojangMappings()
+        modImplementation 'net.fabricmc:fabric-loader:0.20.1'
+        modImplementation "net.fabricmc.fabric-api:fabric-api:${t.api}"
+    } else {
+        implementation 'net.fabricmc:fabric-loader:0.20.1'
+        implementation "net.fabricmc.fabric-api:fabric-api:${t.api}"
+    }
+}
+
+sourceSets.main.java.srcDir "src/compat/${t.compat}"
+
+tasks.withType(JavaCompile).configureEach { options.release = t.java }
+
+processResources {
+    inputs.property 'mc', mc
+    filesMatching('fabric.mod.json') { expand(range: t.range, java: t.java, version: project.version) }
+}
